@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas bub</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#14264a;font-family:Georgia,serif}
+canvas{display:block;touch-action:manipulation}
+#say{position:fixed;top:6%;left:50%;transform:translateX(-50%);background:#fff;color:#8d1620;padding:14px 22px;border-radius:24px;font-size:clamp(20px,5vw,34px);white-space:nowrap;display:none}
+</style>
+</head>
+<body>
+<div id="say" role="status">Merry Christmas bub</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, 1, .1, 100);
+const ren = new THREE.WebGLRenderer({antialias:true});
+document.body.prepend(ren.domElement);
+scene.background = new THREE.Color('#14264a');
+scene.add(new THREE.HemisphereLight('#cfe0ff', '#40304a', .85));
+const sun = new THREE.DirectionalLight('#ffe4bd', .7);
+sun.position.set(3, 5, 6);
+scene.add(sun);
+
+const mat = c => new THREE.MeshStandardMaterial({color:c, flatShading:true});
+function add(parent, geo, color, x, y, z, sx=1, sy=1, sz=1) {
+  const m = new THREE.Mesh(geo, mat(color));
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  parent.add(m);
+  return m;
+}
+const ball = r => new THREE.IcosahedronGeometry(r, 0);
+const cone = (r, h) => new THREE.ConeGeometry(r, h, 7);
+const tube = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 6);
+
+add(scene, new THREE.CylinderGeometry(6, 6, .4, 11), '#e8f0fa', 0, -.2, 0);
+
+// Santa, behind
+const santa = new THREE.Group();
+santa.position.set(1, 0, -1.6);
+scene.add(santa);
+add(santa, cone(1.3, 2.4), '#c22b35', 0, 1.2, 0);
+add(santa, tube(1.02, 1.08, .25), '#2b2024', 0, .75, 0);
+add(santa, ball(.62), '#eab595', 0, 2.65, 0);
+add(santa, cone(.65, 1.1), '#f7f7f2', 0, 2.1, .4).rotation.x = Math.PI;
+add(santa, ball(.17), '#d98473', 0, 2.65, .62);
+[-.22, .22].forEach(x => {
+  add(santa, ball(.08), '#111111', x, 2.83, .55);
+  add(santa, ball(.22), '#f7f7f2', x, 2.47, .55, 1.3, .6, .7);
+});
+add(santa, tube(.63, .63, .22), '#f7f7f2', 0, 3.08, 0);
+add(santa, cone(.58, 1), '#c22b35', .12, 3.62, 0).rotation.z = -.3;
+add(santa, ball(.18), '#f7f7f2', .3, 4.12, 0);
+[-1, 1].forEach(s => {
+  add(santa, tube(.18, .28, 1.2), '#c22b35', s*.85, 1.6, 0).rotation.z = s*.7;
+  add(santa, ball(.23), '#2b2024', s*1.28, 1.12, 0);
+});
+
+// Reindeer, in front, staring
+const deer = new THREE.Group();
+deer.position.set(-.6, 0, 1.2);
+scene.add(deer);
+add(deer, ball(.8), '#8a5a3b', 0, 1, -.4, 1, .85, 1.25);
+[-.45, .45].forEach(x => [-1, .25].forEach(z => add(deer, tube(.14, .09, .9), '#6b432c', x, .45, z)));
+add(deer, tube(.25, .35, .9), '#8a5a3b', 0, 1.6, .2);
+add(deer, ball(.65), '#99663f', 0, 2.2, .35, 1, 1.05, .85);
+add(deer, ball(.38), '#d9b48c', 0, 1.92, .82, 1.1, .8, .9);
+const nose = add(deer, ball(.14), '#3a2420', 0, 2.02, 1.18);
+[-.24, .24].forEach(x => {   // both eyes dead centre, facing you
+  add(deer, ball(.19), '#ffffff', x, 2.38, .86);
+  add(deer, ball(.085), '#000000', x, 2.38, 1.04);
+});
+const decor = new THREE.Group();
+decor.visible = false;
+deer.add(decor);
+const colors = ['#ff3b47', '#ffd23f', '#35d07f', '#4cc3ff'];
+function branch(x1, y1, x2, y2) {
+  const d = new THREE.Vector3(x2-x1, y2-y1, 0);
+  const m = add(deer, tube(.055, .08, d.length()), '#d8b47a', (x1+x2)/2, (y1+y2)/2, .25);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+}
+[-1, 1].forEach(s => {
+  add(deer, cone(.18, .5), '#8a5a3b', s*.68, 2.55, .3).rotation.z = -s*1.1;
+  branch(s*.25, 2.7, s*.7, 3.35);
+  branch(s*.7, 3.35, s*.75, 3.9);
+  branch(s*.55, 3.13, s*1.2, 3.4);
+  [[.75,3.9],[1.2,3.4],[.5,3.05],[.72,3.55],[.95,3.27]].forEach(([x,y], i) =>
+    add(decor, ball(.11), colors[(i + (s > 0 ? 2 : 0)) % 4], s*x, y, .4));
+});
+add(decor, cone(.16, .35), '#ffd23f', -.75, 4.15, .3);
+add(decor, cone(.16, .35), '#ffd23f', .75, 4.15, .3);
+
+// Elf, far off in the corner, plotting
+const elf = new THREE.Group();
+elf.position.set(-3, 0, -3.5);
+elf.rotation.y = .4;
+scene.add(elf);
+[-.18, .18].forEach(x => add(elf, tube(.1, .1, .5), '#c22b35', x, .25, 0));
+add(elf, cone(.55, 1.1), '#1f8a4c', 0, 1, 0);
+add(elf, ball(.42), '#eab595', 0, 1.8, 0);
+add(elf, cone(.42, .9), '#1f8a4c', 0, 2.5, 0).rotation.z = .35;
+add(elf, ball(.11), '#ffd23f', -.17, 2.95, 0);
+[-1, 1].forEach(s => {
+  add(elf, cone(.12, .45), '#eab595', s*.5, 1.85, 0).rotation.z = -s*1.3;
+  add(elf, ball(.06), '#111111', s*.15, 1.86, .39);
+  add(elf, tube(.03, .03, .26), '#3a2420', s*.15, 1.99, .4).rotation.z = Math.PI/2 + s*.45; // scheming brows
+  add(elf, tube(.08, .1, .55), '#1f8a4c', s*.27, 1.15, .28).rotation.z = s*1;
+});
+const smirk = add(elf, tube(.025, .025, .25), '#7a2a25', .03, 1.65, .4);
+smirk.rotation.z = Math.PI/2 + .25;
+const hands = [-1, 1].map(s => add(elf, ball(.11), '#eab595', s*.07, 1.28, .5));
+
+const snow = [];
+for (let i = 0; i < 120; i++)
+  snow.push(add(scene, ball(.03), '#ffffff', Math.random()*12-6, Math.random()*7, Math.random()*8-5));
+
+function boop() {
+  decor.visible = true;
+  nose.material.color.set('#ff2a2a');
+  nose.material.emissive.set('#aa0000');
+  document.getElementById('say').style.display = 'block';
+  if (window.speechSynthesis) {
+    speechSynthesis.cancel();
+    speechSynthesis.speak(new SpeechSynthesisUtterance('Merry Christmas bub'));
+  }
+}
+const ray = new THREE.Raycaster();
+ren.domElement.addEventListener('click', e => {
+  ray.setFromCamera({x: e.clientX/innerWidth*2-1, y: -e.clientY/innerHeight*2+1}, cam);
+  if (ray.intersectObject(deer, true).length) boop();
+});
+
+function resize() {
+  ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+  ren.setSize(innerWidth, innerHeight);
+  cam.aspect = innerWidth / innerHeight;
+  cam.position.set(0, 3, Math.max(10, 7.5 / cam.aspect));
+  cam.lookAt(0, 2.1, 0);
+  cam.updateProjectionMatrix();
+  elf.position.x = -Math.min(4, (cam.position.z + 3.5) * .364 * cam.aspect * .8);
+}
+addEventListener('resize', resize);
+resize();
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function tick() {
+  if (!still) snow.forEach(f => { f.position.y -= .012; if (f.position.y < 0) f.position.y = 7; });
+  if (!still) hands.forEach((h, i) => h.position.y = 1.28 + (i ? -1 : 1) * Math.sin(Date.now() / 150) * .05);
+  ren.render(scene, cam);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
